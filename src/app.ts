@@ -1,5 +1,6 @@
-import express, { Application, Request, Response,} from 'express';
+import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
+import authRoutes from './modules/auth/auth.routes.js';
 
 const app: Application = express();
 
@@ -10,10 +11,10 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/', (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
-    message: 'EventHive API is running '
+    message: 'EventHive API is running smoothly'
   });
 });
 
+app.use("/api/v1/auth", authRoutes)
+
 export default app;
-
-
