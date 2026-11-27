@@ -51,5 +51,45 @@ const register: RequestHandler = async (req, res, next) => {
         });
     }
 };
+// TODO: LOgin Function here
 
-export const authController = { register };
+
+
+const login: RequestHandler = async (req, res, next) => {
+    try {
+        const { email, password } = req.body;
+
+        // 400 Validation check
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required"
+            });
+        }
+
+        const result = await authService.login(email, password);
+
+        // 200 OK
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            data: result
+        });
+    } catch (error: any) {
+        const message = error?.message || "Invalid email or password";
+        if (message === "Invalid email or password") {
+            return res.status(401).json({
+                success: false,
+                message
+            });
+        }
+
+        console.error("Login error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error"
+        });
+    }
+};
+
+export const authController = { register, login };
