@@ -1,6 +1,5 @@
 import { RequestHandler } from "express";
-import { passwordHelpers } from "../../utils/passwordHelpers.js";
-import { pool } from "../../config/db.js";
+import { authService } from "./auth.service.js";
 
 const register: RequestHandler = async (req, res, next) => {
     try {
@@ -21,18 +20,15 @@ const register: RequestHandler = async (req, res, next) => {
                 message: "Role must be either 'attendee' or 'organizer'"
             });
         }
-        //! hash
-        const hashedPassword = await passwordHelpers.hashPassword(password);
-        //! createDB
-        const result = await pool.query(
-            `INSERT INTO users (name, email, password, role) 
-       VALUES ($1, $2, $3, $4) 
-       RETURNING id, name, email, role, created_at, updated_at`,
-            [name, email, hashedPassword, userRole]
-        );
+
+        const result = await authService.register({
+            name,
+            email,
+            password,
+            role: userRole
+        });
 
         //? created
-        
         return res.status(201).json({
             success: true,
             message: "User registered successfully",
