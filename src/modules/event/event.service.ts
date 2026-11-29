@@ -13,13 +13,16 @@ const createEvent = async (payload: IEvent) => {
 
   return result.rows[0];
 };
-const getEvent = async () => {
-  const result = await pool.query(
-    `SELECT * FROM events`,
-
-  );
-  return result.rows[0];
-}
+const getEvent = async (search?: string) => {
+  let sql = `SELECT * FROM events ORDER BY created_at DESC`;
+  let params: any[] = [];
+  if (search && search.trim() !== "") {
+    sql = `SELECT * FROM events WHERE title ILIKE $1 OR description ILIKE $1 ORDER BY created_at DESC`;
+    params = [`%${search.trim()}%`];
+  }
+  const result = await pool.query(sql, params);
+  return result.rows;
+};
 
 
 export const eventService = {

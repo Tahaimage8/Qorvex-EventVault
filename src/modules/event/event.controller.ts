@@ -74,10 +74,10 @@ const createEvent: RequestHandler = async (req, res) => {
 //! get event 
 const getEvent: RequestHandler = async (req, res) => {
   try {
-    const result = await eventService.getEvent();
+    const result = await eventService.getEvent(req.query.search as string);
     return res.status(200).json({
       success: true,
-      message: "Event retrieved successfully",
+      message: "Events retrieved successfully",
       data: result,
     });
   } catch (error: any) {
