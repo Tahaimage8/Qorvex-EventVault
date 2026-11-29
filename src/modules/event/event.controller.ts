@@ -186,9 +186,39 @@ const updateEvent: RequestHandler = async (req, res) => {
   }
 };
 
+//! delete event by id
+const deleteEvent: RequestHandler = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid event ID",
+      });
+    }
+    const organizerId = req.user!.id;
+    await eventService.deleteEvent(id, organizerId);
+    return res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error: any) {
+    const statusCode = error?.statusCode || 500;
+    return res.status(statusCode).json({
+      success: false,
+      message: error?.message || "Internal Server Error",
+    });
+  }
+};
+
+
 export const eventController = {
   createEvent,
   getEvent,
   getSingleEvent,
   updateEvent,
+  deleteEvent,
 };
