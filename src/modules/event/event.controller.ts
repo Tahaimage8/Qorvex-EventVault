@@ -1,6 +1,7 @@
 import { RequestHandler } from "express";
 import { eventService } from "./event.service.js";
 
+//! create event
 const createEvent: RequestHandler = async (req, res) => {
   try {
     const { title, description, category, date, location, total_seats, price } = req.body;
@@ -70,7 +71,26 @@ const createEvent: RequestHandler = async (req, res) => {
     });
   }
 };
+//! get event 
+const getEvent: RequestHandler = async (req, res) => {
+  try {
+    const result = await eventService.getEvent();
+    return res.status(200).json({
+      success: true,
+      message: "Event retrieved successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    console.error("Error retrieving event:", error);
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Internal Server Error",
+    });
+  }
+};
+
 
 export const eventController = {
   createEvent,
+  getEvent,
 };

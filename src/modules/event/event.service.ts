@@ -11,9 +11,18 @@ const createEvent = async (payload: IEvent) => {
     [title, description, category, date, location, total_seats, price, organizer_id]
   );
 
-  return result.rows[0]; 
+  return result.rows[0];
 };
+const getEvent = async () => {
+  const result = await pool.query(
+    `SELECT * FROM events`,
+
+  );
+  return result.rows[0];
+}
+
 
 export const eventService = {
   createEvent,
+  getEvent,
 };
