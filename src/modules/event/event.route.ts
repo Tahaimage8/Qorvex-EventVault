@@ -6,5 +6,7 @@ const eventRouter = Router();
 
 eventRouter.post("/", auth("organizer"), eventController.createEvent);
 eventRouter.get("/", eventController.getEvent);
+eventRouter.get("/:id", eventController.getSingleEvent);
+eventRouter.patch("/:id", auth("organizer"), eventController.updateEvent);
 
 export default eventRouter;
