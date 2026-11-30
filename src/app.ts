@@ -2,6 +2,7 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import authRoutes from './modules/auth/auth.routes.js';
 import eventRouter from './modules/event/event.route.js';
+import bookingRouter from './modules/booking/booking.route.js';
 
 const app: Application = express();
 
@@ -18,5 +19,6 @@ app.get('/', (req: Request, res: Response) => {
 
 app.use("/api/v1/auth", authRoutes)
 app.use("/api/v1/events", eventRouter);
+app.use("/api/v1/bookings", bookingRouter);
 
 export default app;

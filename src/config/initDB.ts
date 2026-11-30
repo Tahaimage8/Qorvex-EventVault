@@ -29,10 +29,26 @@ CREATE TABLE IF NOT EXISTS events (
 );
 `;
 
+const createBookingsTable = `
+CREATE TABLE IF NOT EXISTS bookings (
+  id SERIAL PRIMARY KEY,
+  event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  attendee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tickets_booked INTEGER NOT NULL CHECK (tickets_booked > 0),
+  total_price DECIMAL(10, 2) NOT NULL CHECK (total_price >= 0),
+  status VARCHAR(20) DEFAULT 'confirmed' CHECK (status IN ('confirmed', 'cancelled')) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+`;
+
 export const initDataBase = async () => {
   await pool.query(createUsersTable);
   console.log('✅ Users table created successfully');
 
   await pool.query(createEventsTable);
   console.log('✅ Events table created successfully');
+
+  await pool.query(createBookingsTable);
+  console.log('✅ Bookings table created successfully');
 };
