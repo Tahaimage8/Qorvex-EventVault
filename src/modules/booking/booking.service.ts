@@ -15,7 +15,7 @@ const createBooking = async (payload: IBooking) => {
     throw new AppError(403, "Organizers cannot book their own events");
   }
 
-  
+
   if (new Date(event.date) <= new Date()) {
     throw new AppError(400, "Event has already passed");
   }
@@ -45,6 +45,33 @@ const createBooking = async (payload: IBooking) => {
   return result.rows[0];
 };
 
+const getMyBookings = async (attendeeId: number) => {
+  const result = await pool.query(
+    `SELECT b.id, b.tickets_booked, b.total_price, b.status, b.created_at,
+            e.id AS event_id, e.title, e.date, e.location
+     FROM bookings b
+     JOIN events e ON b.event_id = e.id
+     WHERE b.attendee_id = $1
+     ORDER BY b.created_at DESC`,
+    [attendeeId]
+  );
+
+  return result.rows.map((row) => ({
+    id: row.id,
+    event: {
+      id: row.event_id,
+      title: row.title,
+      date: row.date,
+      location: row.location,
+    },
+    tickets_booked: row.tickets_booked,
+    total_price: row.total_price,
+    status: row.status,
+    created_at: row.created_at,
+  }));
+};
+
 export const bookingService = {
   createBooking,
+  getMyBookings,
 };
