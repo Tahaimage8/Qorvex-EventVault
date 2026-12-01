@@ -71,7 +71,51 @@ const getMyBookings = async (attendeeId: number) => {
   }));
 };
 
+const cancelBooking = async (bookingId: number, userId: number) => {
+  // 1. Find booking (404)
+  const bookingResult = await pool.query(`SELECT * FROM bookings WHERE id = $1`, [bookingId]);
+  const booking = bookingResult.rows[0];
+  if (!booking) {
+    throw new AppError(404, "Booking not found");
+  }
+
+
+  if (booking.attendee_id !== userId) {
+    throw new AppError(403, "Forbidden: You can only cancel your own booking");
+  }
+
+  if (booking.status === "cancelled") {
+    throw new AppError(409, "Booking is already cancelled");
+  }
+
+  const eventResult = await pool.query(`SELECT date FROM events WHERE id = $1`, [booking.event_id]);
+  const event = eventResult.rows[0];
+  if (event && new Date(event.date) <= new Date()) {
+    throw new AppError(400, "Cannot cancel booking for an event that has already passed");
+  }
+
+
+  const updatedBooking = await pool.query(
+    `UPDATE bookings
+     SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
+     WHERE id = $1
+     RETURNING *`,
+    [bookingId]
+  );
+
+
+  await pool.query(
+    `UPDATE events
+     SET available_seats = available_seats + $1, updated_at = CURRENT_TIMESTAMP
+     WHERE id = $2`,
+    [booking.tickets_booked, booking.event_id]
+  );
+
+  return updatedBooking.rows[0];
+};
+
 export const bookingService = {
   createBooking,
   getMyBookings,
+  cancelBooking,
 };
