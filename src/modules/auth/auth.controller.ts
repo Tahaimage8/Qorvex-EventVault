@@ -47,7 +47,7 @@ const register: RequestHandler = async (req, res, next) => {
         console.error("Error registering user:", error);
         return res.status(500).json({
             success: false,
-            message: error?.message || "Internal Server Error"
+            message: "Internal Server Error"
         });
     }
 };

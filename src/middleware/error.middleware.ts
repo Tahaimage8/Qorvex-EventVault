@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { AppError } from '../utils/appError.js';
 
 export const globalErrorHandler = (
   err: any,
@@ -6,11 +7,17 @@ export const globalErrorHandler = (
   res: Response,
   next: NextFunction
 ): void => {
-  const statusCode = err.statusCode || 500;
-  const message = err.message || 'Internal Server Error';
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({
+      success: false,
+      message: err.message
+    });
+    return;
+  }
 
-  res.status(statusCode).json({
+  console.error('Unhandled Error:', err);
+  res.status(500).json({
     success: false,
-    message: message
+    message: 'Internal Server Error'
   });
 };

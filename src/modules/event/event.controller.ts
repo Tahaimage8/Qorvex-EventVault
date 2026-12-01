@@ -66,7 +66,7 @@ const createEvent: RequestHandler = async (req, res) => {
     console.error("Error creating event:", error);
     return res.status(500).json({
       success: false,
-      message: error?.message || "Internal Server Error",
+      message: "Internal Server Error",
     });
   }
 };
@@ -83,7 +83,7 @@ const getEvent: RequestHandler = async (req, res) => {
     console.error("Error retrieving event:", error);
     return res.status(500).json({
       success: false,
-      message: error?.message || "Internal Server Error",
+      message: "Internal Server Error",
     });
   }
 };
@@ -117,7 +117,7 @@ const getSingleEvent: RequestHandler = async (req, res) => {
     console.error("Error retrieving single event:", error);
     return res.status(500).json({
       success: false,
-      message: error?.message || "Internal Server Error",
+      message: "Internal Server Error",
     });
   }
 };
